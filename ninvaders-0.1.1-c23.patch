@@ -1,0 +1,134 @@
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/aliens.c ninvaders-fix/ninvaders-0.1.1/aliens.c
+--- ninvaders-0.1.1/aliens.c	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/aliens.c	2026-12-10 04:52:33.239902004 +0100
+@@ -26,6 +26,15 @@
+ #include "player.h"
+ #include "nInvaders.h"
+ 
++Aliens aliens;
++int shipnum;
++int lowest_ship[ALIENS_MAX_NUMBER_X];
++int alienshotx[ALIENS_MAX_MISSILES];
++int alienshoty[ALIENS_MAX_MISSILES];
++int alienshotnum;
++int alienBlock[ALIENS_MAX_NUMBER_Y][ALIENS_MAX_NUMBER_X];
++int bunker[BUNKERHEIGHT][BUNKERWIDTH + 1];
++
+ /**
+  * initialize aliens attributes
+  */
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/aliens.h ninvaders-fix/ninvaders-0.1.1/aliens.h
+--- ninvaders-0.1.1/aliens.h	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/aliens.h	2026-12-10 04:52:33.239533068 +0100
+@@ -38,22 +38,22 @@
+ 	int speed;	  // 0: no movement; 1: one per turn; etc.
+ };
+ 	
+-Aliens aliens;
++extern Aliens aliens;
+ 		
+-int shipnum;	
++extern int shipnum;	
+ 
+ #define ALIENS_MAX_NUMBER_X 10
+ #define ALIENS_MAX_NUMBER_Y 5	
+ #define ALIENS_MAX_MISSILES 10	
+ 
+ // todo: move to structure
+-int lowest_ship[ALIENS_MAX_NUMBER_X];
+-int alienshotx[ALIENS_MAX_MISSILES];
+-int alienshoty[ALIENS_MAX_MISSILES];
+-int alienshotnum;
+-int alienBlock[ALIENS_MAX_NUMBER_Y][ALIENS_MAX_NUMBER_X];
++extern int lowest_ship[ALIENS_MAX_NUMBER_X];
++extern int alienshotx[ALIENS_MAX_MISSILES];
++extern int alienshoty[ALIENS_MAX_MISSILES];
++extern int alienshotnum;
++extern int alienBlock[ALIENS_MAX_NUMBER_Y][ALIENS_MAX_NUMBER_X];
+ 
+-int bunker[BUNKERHEIGHT][BUNKERWIDTH + 1];	
++extern int bunker[BUNKERHEIGHT][BUNKERWIDTH + 1];	
+ 
+ 
+ void aliensReset();
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/globals.h ninvaders-fix/ninvaders-0.1.1/globals.h
+--- ninvaders-0.1.1/globals.h	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/globals.h	2026-12-10 04:52:33.239388360 +0100
+@@ -25,7 +25,7 @@
+ #ifndef GLOBALS
+ #define GLOBALS
+ 
+-extern void doSleep();
++extern void doSleep(int microseconds);
+ 	
+ extern void showUsage();
+ extern void showVersion();
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/nInvaders.c ninvaders-fix/ninvaders-0.1.1/nInvaders.c
+--- ninvaders-0.1.1/nInvaders.c	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/nInvaders.c	2026-12-10 04:52:33.239803395 +0100
+@@ -32,6 +32,10 @@
+ 
+ #define FPS 50
+ 
++int weite;
++int level;
++int skill_level;
++
+ int lives;
+ long score;
+ int status; // status handled in timer
+@@ -206,8 +210,9 @@
+  * timer
+  * this method is executed every 1 / FPS seconds  
+  */
+-void handleTimer()
++void handleTimer(int signum)
+ {
++	(void)signum;
+ 	static int aliens_move_counter = 0; 
+ 	static int aliens_shot_counter = 0;
+ 	static int player_shot_counter = 0;
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/nInvaders.h ninvaders-fix/ninvaders-0.1.1/nInvaders.h
+--- ninvaders-0.1.1/nInvaders.h	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/nInvaders.h	2026-12-10 04:52:33.239465939 +0100
+@@ -46,12 +46,12 @@
+ void doScoring(int alienType);
+ 
+ // todo: let's try to not having to declare these "public"
+-int weite;
+-int level;
+-int skill_level;
++extern int weite;
++extern int level;
++extern int skill_level;
+ 	
+ // included from globals.h
+-extern void doSleep();
++extern void doSleep(int microseconds);
+ extern void showUsage();
+ extern void showVersion();
+ extern void showGplShort();
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/ufo.c ninvaders-fix/ninvaders-0.1.1/ufo.c
+--- ninvaders-0.1.1/ufo.c	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/ufo.c	2026-12-10 04:52:33.240014033 +0100
+@@ -26,6 +26,8 @@
+ #include "aliens.h"
+ #include "nInvaders.h"
+ 
++Ufo ufo;
++
+ static int fShowUfo = 0;
+ 
+ /**
+diff -ruN '--exclude=Makefile' '--exclude=*.o' '--exclude=nInvaders' ninvaders-orig/ninvaders-0.1.1/ufo.h ninvaders-fix/ninvaders-0.1.1/ufo.h
+--- ninvaders-0.1.1/ufo.h	2003-05-08 21:19:50.000000000 +0200
++++ ninvaders-0.1.1/ufo.h	2026-12-10 04:52:33.239724456 +0100
+@@ -34,7 +34,7 @@
+ 	int posY;	  // vertical position of aliens
+ };
+ 	
+-Ufo ufo;
++extern Ufo ufo;
+ 
+ void ufoReset();
+ int ufoShowUfo();
